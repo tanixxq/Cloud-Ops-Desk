@@ -1,49 +1,167 @@
 # CloudOps Desk
 
-A full-stack Cloud Incident & Service Management Platform built with the MERN stack. CloudOps Desk enables authenticated users to create, track, investigate, search, filter and manage service incidents through a centralized dashboard.
+### Cloud Incident & Service Management Platform
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-success?style=for-the-badge)](https://cloud-ops-desk.vercel.app)
+[![Frontend](https://img.shields.io/badge/Frontend-Vercel-black?style=flat-square&logo=vercel)](https://cloud-ops-desk.vercel.app)
+[![Backend](https://img.shields.io/badge/Backend-Render-purple?style=flat-square)](https://cloud-ops-desk.onrender.com/api/health)
+[![Database](https://img.shields.io/badge/Database-MongoDB%20Atlas-green?style=flat-square&logo=mongodb)](https://www.mongodb.com/atlas)
+
+CloudOps Desk is a full-stack incident management application designed to help teams track, manage, and monitor cloud infrastructure incidents through a centralized dashboard.
+
+The application provides authenticated access, incident lifecycle management, severity-based classification, search, filtering, and real-time dashboard statistics.
+
+**Live Application:** https://cloud-ops-desk.vercel.app
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Application Architecture](#application-architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [API Documentation](#api-documentation)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Security](#security)
+- [Development Highlights](#development-highlights)
+
+---
 
 ## Overview
 
-CloudOps Desk addresses the need for a centralized incident management interface where users can monitor service disruptions and track their resolution status.
+CloudOps Desk provides a centralized interface for managing cloud-related incidents.
 
-### Key Features
+Users can register and authenticate, create incidents, assign severity levels, track resolution status, and monitor incident statistics through a dashboard.
 
-- **Authentication:** User registration and login using JWT authentication and bcrypt password hashing.
-- **Incident Management:** Create, view, update and delete incidents.
-- **Incident Tracking:** Track severity levels (Low, Medium, High, Critical) and statuses (Open, Investigating, Resolved).
-- **Search:** Search incidents by title and description.
-- **Filtering:** Filter incidents by severity and status, including combined filters.
-- **Dashboard:** View incident statistics, including total, open, investigating, resolved and critical incidents.
-- **Data Isolation:** Users can only access incidents associated with their own accounts.
-- **Responsive Interface:** Responsive dashboard and incident management interface for desktop, tablet and mobile devices.
-- **Error Handling:** Centralized backend error handling and request validation.
+Each incident is associated with its authenticated owner, ensuring users can access and manage only their own records.
 
-## Technology Stack
+The project was developed to demonstrate practical full-stack engineering concepts, including REST API design, authentication, database integration, frontend state management, validation, error handling, testing, and deployment.
+
+## Features
+
+### Authentication & Authorization
+- User registration and login.
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Protected API routes.
+- User-specific incident access.
+
+### Incident Management
+- Create, view, update, and delete incidents.
+- Track affected services.
+- Add incident descriptions.
+- Classify incidents by severity:
+  - Low
+  - Medium
+  - High
+  - Critical
+- Track incident status:
+  - Open
+  - Investigating
+  - Resolved
+
+### Dashboard & Analytics
+- Centralized incident dashboard.
+- Incident statistics and status summaries.
+- Severity-based statistics.
+- Dashboard updates following incident changes.
+
+### Search & Filtering
+- Search incidents by title and description.
+- Filter by severity.
+- Filter by incident status.
+- Combine search and filters.
+
+### Responsive Interface
+- Responsive layouts for desktop, tablet, and mobile.
+- Dedicated mobile and tablet navigation.
+- Mobile-friendly incident cards.
+- Desktop incident table.
+
+---
+
+## Tech Stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React, Vite, Tailwind CSS |
-| Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| Authentication | JWT, bcryptjs |
-| HTTP Client | Axios |
+| Frontend | React 19, Vite |
+| Styling | Tailwind CSS 4 |
 | Routing | React Router |
-| Icons | Lucide React |
-| Date Formatting | date-fns |
+| HTTP Client | Axios |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB Atlas |
+| ODM | Mongoose |
+| Authentication | JWT, bcryptjs |
+| Security | Helmet, CORS |
 | Testing | Node.js Test Runner, Supertest |
+| Deployment | Vercel, Render |
+
+---
+
+## Application Architecture
+
+CloudOps Desk follows a client-server architecture.
+
+```text
+                 CLIENT
+          React + Vite + Tailwind
+                    |
+                    |
+              Axios Requests
+                    |
+                    v
+              EXPRESS API
+                    |
+          ---------------------
+          |         |         |
+       Routes   Middleware  Controllers
+          |         |         |
+          |    JWT Auth       |
+          |                   |
+          ---------------------
+                    |
+                    v
+                MONGOOSE
+                    |
+                    v
+              MONGODB ATLAS
+```
+
+### Request Flow
+
+1. The user interacts with the React frontend.
+2. Axios sends HTTP requests to the Express API.
+3. Authentication middleware validates JWT tokens for protected routes.
+4. Controllers execute application logic.
+5. Mongoose communicates with MongoDB Atlas.
+6. The API returns structured responses to the frontend.
+7. React updates the interface based on the returned data.
+
+---
 
 ## Project Structure
 
 ```text
 Cloud-Ops-Desk/
+│
 ├── Client/
+│   ├── public/
 │   ├── src/
+│   │   ├── assets/
 │   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
 │   │   ├── layouts/
 │   │   ├── pages/
-│   │   ├── services/
-│   │   └── ...
+│   │   └── services/
+│   │
 │   ├── .env.example
+│   ├── vercel.json
 │   └── package.json
 │
 ├── Server/
@@ -53,8 +171,10 @@ Cloud-Ops-Desk/
 │   │   ├── middleware/
 │   │   ├── models/
 │   │   ├── routes/
+│   │   ├── utils/
 │   │   ├── app.js
 │   │   └── server.js
+│   │
 │   ├── tests/
 │   ├── .env.example
 │   └── package.json
@@ -66,6 +186,8 @@ Cloud-Ops-Desk/
 └── README.md
 ```
 
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -74,55 +196,53 @@ Make sure you have the following installed:
 
 - Node.js
 - npm
-- MongoDB database (MongoDB Atlas or a local MongoDB instance)
+- MongoDB Atlas account or MongoDB connection URI
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/tanixxq/Cloud-Ops-Desk.git
 cd Cloud-Ops-Desk
 ```
 
-### 2. Set up the backend
+### 2. Configure the Backend
 
 ```bash
 cd Server
 npm install
 ```
 
-Create a `.env` file using the provided example:
+Create a `.env` file inside the `Server` directory.
 
-```bash
-cp .env.example .env
+Use the `.env.example` file as a reference.
+
+```env
+PORT=5001
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_random_secret
 ```
 
-Configure the environment variables using your MongoDB connection string and a secure JWT secret. Refer to `Server/.env.example` for the required variable names.
-
-Start the backend:
+Start the backend development server:
 
 ```bash
 npm run dev
 ```
 
-The backend uses port `5001` in the local development configuration.
+The backend will run at:
 
-### 3. Set up the frontend
+`http://localhost:5001`
 
-Open another terminal:
+### 3. Configure the Frontend
+
+Open another terminal from the project root:
 
 ```bash
 cd Client
 npm install
 ```
 
-Create the frontend environment file:
-
-```bash
-cp .env.example .env
-```
-
-Configure the API URL according to the backend configuration. The local development API URL is:
+Create a `.env` file inside the `Client` directory:
 
 ```env
 VITE_API_URL=http://localhost:5001/api
@@ -134,115 +254,195 @@ Start the frontend:
 npm run dev
 ```
 
-Vite will display the local frontend URL in the terminal.
+The frontend will run at the Vite development URL, usually:
 
-## API Overview
+`http://localhost:5173`
 
-The backend exposes RESTful API endpoints under `/api`.
+---
+
+## Environment Variables
+
+### Backend
+
+| Variable | Description |
+|---|---|
+| `PORT` | Backend server port |
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used for signing JWT tokens |
+
+### Frontend
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | Base URL of the backend API |
+
+Never commit actual `.env` files or production credentials to the repository.
+
+---
+
+## API Documentation
+
+Base URL (local):
+
+`http://localhost:5001/api`
+
+Base URL (production):
+
+`https://cloud-ops-desk.onrender.com/api`
 
 ### Health Check
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Check backend health |
+| GET | `/health` | Check API availability |
 
 ### Authentication
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Authenticate an existing user |
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Authenticate a user |
 
-### Incidents
+### Incident Management
 
-All incident endpoints require a valid JWT Bearer token.
+All incident endpoints require authentication.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/incidents` | Create an incident |
-| GET | `/api/incidents` | Retrieve the authenticated user's incidents |
-| GET | `/api/incidents/stats` | Retrieve dashboard statistics |
-| GET | `/api/incidents/:id` | Retrieve a specific incident |
-| PATCH | `/api/incidents/:id` | Update an incident |
-| DELETE | `/api/incidents/:id` | Delete an incident |
+| POST | `/incidents` | Create an incident |
+| GET | `/incidents` | Retrieve incidents |
+| GET | `/incidents/stats` | Retrieve dashboard statistics |
+| GET | `/incidents/:id` | Retrieve a specific incident |
+| PATCH | `/incidents/:id` | Update an incident |
+| DELETE | `/incidents/:id` | Delete an incident |
 
-### Search and Filtering
+### Query Parameters
 
 The incident listing endpoint supports:
 
-- `q`: Search by incident title or description.
-- `severity`: Filter by severity.
-- `status`: Filter by incident status.
-- `page`: Pagination page number.
-- `limit`: Number of records per page.
+| Parameter | Description |
+|---|---|
+| `q` | Search incidents by title or description |
+| `severity` | Filter by severity |
+| `status` | Filter by incident status |
+| `page` | Pagination page |
+| `limit` | Number of records per page |
 
-Example:
+Protected requests must include a JWT:
 
 ```http
-GET /api/incidents?q=production&severity=Critical&status=Open
+Authorization: Bearer <your_jwt_token>
 ```
 
-## Security
-
-CloudOps Desk implements several backend security measures:
-
-- Password hashing using bcryptjs.
-- JWT-based authentication.
-- Protected incident routes.
-- User-specific incident ownership checks.
-- Whitelisted fields for create and update operations.
-- Input validation and centralized error handling.
-- Helmet security middleware.
-- CORS configuration.
-
-Every incident query is scoped to the authenticated user to prevent unauthorized access to another user's records.
+---
 
 ## Testing
 
-The backend integration tests use Node.js's built-in test runner and Supertest.
+The backend includes integration tests using Node.js's built-in test runner and Supertest.
 
-Run the tests from the `Server` directory:
+### Run Backend Tests
 
 ```bash
+cd Server
 npm test
 ```
 
-The integration test flow covers:
+The integration test suite covers authentication, invalid credentials, protected routes, incident operations, and user ownership restrictions.
 
-- User registration and duplicate registration handling.
-- Successful and unsuccessful login.
-- Missing and invalid authentication tokens.
-- Incident creation and retrieval.
-- User ownership and access restrictions.
-- Incident update and deletion.
-- Access attempts after deletion.
-
-The frontend can be checked using:
+### Frontend Quality Checks
 
 ```bash
+cd Client
 npm run lint
 npm run build
 ```
 
-## Development Evidence
+These commands run ESLint checks and generate an optimized production build.
 
-The `evidence/` directory contains project development and testing documentation, including:
+### Manual Testing
 
-- Code0 architecture exploration notes.
-- Express API development evidence.
-- MongoDB integration and error-handling evidence.
-- Backend health-check evidence.
+The application was also manually tested for:
 
-Three Code0 activities have been documented as part of the development process.
+- Registration and login.
+- Incident creation, editing, and deletion.
+- Search and filtering.
+- Dashboard statistics updates.
+- Protected route behavior.
+- User data isolation.
+- Responsive layouts.
+- Production frontend and backend integration.
 
-## Current Scope
+Testing evidence is available in the `evidence/` directory.
 
-CloudOps Desk focuses on core incident management workflows, authentication, dashboard statistics and secure user-specific data access.
+---
 
-External alerting integrations, automated monitoring agents and third-party incident notification services are outside the current project scope.
+## Deployment
+
+The application is deployed using the following services:
+
+| Component | Platform | URL |
+|---|---|---|
+| Frontend | Vercel | https://cloud-ops-desk.vercel.app |
+| Backend | Render | https://cloud-ops-desk.onrender.com |
+| Database | MongoDB Atlas | Cloud-hosted database |
+
+### Production Configuration
+
+The deployed frontend uses the following environment variable:
+
+```env
+VITE_API_URL=https://cloud-ops-desk.onrender.com/api
+```
+
+The backend uses production environment variables configured through the Render dashboard.
+
+Vercel rewrites frontend routes to `index.html` to support React Router client-side navigation and direct page refreshes.
+
+The backend restricts cross-origin requests to the configured frontend origins.
+
+**Note:** Render's free instance may spin down after inactivity, which can cause a delay on the first request.
+
+---
+
+## Security
+
+Security measures implemented in the application include:
+
+- Password hashing with bcrypt.
+- JWT-based authentication.
+- Protected incident routes.
+- User ownership validation for incident operations.
+- Request validation and error handling.
+- Helmet security headers.
+- Restricted CORS origins.
+- Environment-based configuration.
+- Prevention of unauthorized access to other users' incident records.
+
+---
+
+## Development Highlights
+
+This project provided practical experience with:
+
+- Designing and implementing RESTful APIs.
+- Structuring an Express application using routes, controllers, middleware, and models.
+- Implementing authentication and authorization.
+- Working with MongoDB relationships and Mongoose.
+- Managing frontend state and API integration.
+- Debugging frontend-backend integration issues.
+- Writing backend integration tests.
+- Deploying and configuring a full-stack application.
+
+---
 
 ## Author
 
 **Tanishq Singhal**
 
-GitHub: https://github.com/tanixxq
+GitHub: [@tanixxq](https://github.com/tanixxq)
+
+Project Repository: [Cloud-Ops-Desk](https://github.com/tanixxq/Cloud-Ops-Desk)
+
+---
+
+*Built as a full-stack software engineering project to demonstrate practical MERN development, backend architecture, authentication, testing, and deployment.*
