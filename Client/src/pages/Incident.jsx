@@ -47,12 +47,11 @@ const Incident = () => {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Fetch incidents for the current filters.
   const fetchIncidents = async () => {
     try {
       const response = await api.get('/incidents', {
         params: {
-          search: search || undefined,
+          q: search || undefined,
           severity: severityFilter || undefined,
           status: statusFilter || undefined,
         },
@@ -74,7 +73,6 @@ const Incident = () => {
     }
   };
 
-  // Automatically fetch incidents when filters change.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -82,7 +80,7 @@ const Incident = () => {
       try {
         const response = await api.get('/incidents', {
           params: {
-            search: search || undefined,
+            q: search || undefined,
             severity: severityFilter || undefined,
             status: statusFilter || undefined,
           },
@@ -186,7 +184,7 @@ const Incident = () => {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="min-w-0 space-y-7">
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -208,8 +206,8 @@ const Incident = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-lg border border-[#263D55] bg-[#1B2B40] p-4 md:flex-row">
-        <div className="relative flex-1">
+      <div className="flex min-w-0 flex-col gap-3 rounded-lg border border-[#263D55] bg-[#1B2B40] p-4 lg:flex-row">
+        <div className="relative min-w-0 flex-1">
           <Search
             size={17}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8295AA]"
@@ -226,7 +224,7 @@ const Incident = () => {
         <select
           value={severityFilter}
           onChange={(event) => setSeverityFilter(event.target.value)}
-          className="rounded-md border border-[#263D55] bg-[#142238] px-3 py-2.5 text-sm text-[#A7B5C5] outline-none focus:border-[#65B6C8]"
+          className="w-full min-w-0 rounded-md border border-[#263D55] bg-[#142238] px-3 py-2.5 text-sm text-[#A7B5C5] outline-none focus:border-[#65B6C8] lg:w-auto"
         >
           <option value="">All severities</option>
           <option value="Low">Low</option>
@@ -238,7 +236,7 @@ const Incident = () => {
         <select
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
-          className="rounded-md border border-[#263D55] bg-[#142238] px-3 py-2.5 text-sm text-[#A7B5C5] outline-none focus:border-[#65B6C8]"
+          className="w-full min-w-0 rounded-md border border-[#263D55] bg-[#142238] px-3 py-2.5 text-sm text-[#A7B5C5] outline-none focus:border-[#65B6C8] lg:w-auto"
         >
           <option value="">All statuses</option>
           <option value="Open">Open</option>
@@ -252,7 +250,7 @@ const Incident = () => {
             fetchIncidents();
           }}
           title="Refresh incidents"
-          className="flex items-center justify-center rounded-md border border-[#263D55] px-3 py-2.5 text-[#A7B5C5] transition hover:bg-[#263D55] hover:text-white"
+          className="flex w-full items-center justify-center rounded-md border border-[#263D55] px-3 py-2.5 text-[#A7B5C5] transition hover:bg-[#263D55] hover:text-white lg:w-auto"
         >
           <RefreshCw size={17} />
         </button>
@@ -265,8 +263,8 @@ const Incident = () => {
         </div>
       )}
 
-      {/* Incident table */}
-      <div className="overflow-hidden rounded-lg border border-[#263D55] bg-[#1B2B40]">
+      {/* Incident register */}
+      <div className="min-w-0 overflow-hidden rounded-lg border border-[#263D55] bg-[#1B2B40]">
         <div className="flex items-center justify-between border-b border-[#263D55] px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-[#E8EDF2]">
@@ -278,113 +276,177 @@ const Incident = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] text-left text-sm">
-            <thead className="bg-[#142238] text-xs uppercase tracking-wider text-[#8295AA]">
-              <tr>
-                <th className="px-5 py-3 font-medium">Incident</th>
-                <th className="px-5 py-3 font-medium">Service</th>
-                <th className="px-5 py-3 font-medium">Severity</th>
-                <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium">Created</th>
-                <th className="px-5 py-3 text-right font-medium">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-[#263D55]">
-              {loading ? (
-                <tr>
-                  <td colSpan="6" className="px-5 py-12 text-center text-[#8295AA]">
-                    Loading incidents...
-                  </td>
-                </tr>
-              ) : incidents.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="px-5 py-16 text-center">
-                    <AlertCircle
-                      size={30}
-                      className="mx-auto mb-3 text-[#8295AA]"
-                    />
-                    <p className="font-medium text-[#E8EDF2]">
-                      No incidents found
-                    </p>
-                    <p className="mt-1 text-xs text-[#8295AA]">
-                      Create an incident or adjust your filters.
-                    </p>
-                  </td>
-                </tr>
-              ) : (
-                incidents.map((incident) => (
-                  <tr
-                    key={incident._id}
-                    className="transition hover:bg-[#263D55]/40"
-                  >
-                    <td className="max-w-[260px] px-5 py-4">
-                      <p className="truncate font-medium text-[#E8EDF2]">
-                        {incident.title}
-                      </p>
-                      <p className="mt-1 truncate text-xs text-[#8295AA]">
-                        {incident.description}
-                      </p>
-                    </td>
-
-                    <td className="px-5 py-4 text-[#A7B5C5]">
-                      {incident.affectedService}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded px-2.5 py-1 text-xs font-medium ${severityStyles[incident.severity] || ''}`}
-                      >
-                        {incident.severity}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded px-2.5 py-1 text-xs font-medium ${statusStyles[incident.status] || ''}`}
-                      >
-                        {incident.status}
-                      </span>
-                    </td>
-
-                    <td className="whitespace-nowrap px-5 py-4 text-xs text-[#8295AA]">
-                      {incident.createdAt
-                        ? format(new Date(incident.createdAt), 'dd MMM yyyy')
-                        : '—'}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => openEditForm(incident)}
-                          title="Edit incident"
-                          className="rounded p-2 text-[#A7B5C5] transition hover:bg-[#263D55] hover:text-[#65B6C8]"
-                        >
-                          <Pencil size={16} />
-                        </button>
-
-                        <button
-                          onClick={() => handleDelete(incident._id)}
-                          title="Delete incident"
-                          className="rounded p-2 text-[#A7B5C5] transition hover:bg-[#E58B83]/10 hover:text-[#E58B83]"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
+        {loading ? (
+          <div className="px-5 py-12 text-center text-sm text-[#8295AA]">
+            Loading incidents...
+          </div>
+        ) : incidents.length === 0 ? (
+          <div className="px-5 py-16 text-center">
+            <AlertCircle
+              size={30}
+              className="mx-auto mb-3 text-[#8295AA]"
+            />
+            <p className="font-medium text-[#E8EDF2]">
+              No incidents found
+            </p>
+            <p className="mt-1 text-xs text-[#8295AA]">
+              Create an incident or adjust your filters.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Desktop table: visible at 1024px and above */}
+            <div className="hidden lg:block">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#142238] text-xs uppercase tracking-wider text-[#8295AA]">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Incident</th>
+                    <th className="px-5 py-3 font-medium">Service</th>
+                    <th className="px-5 py-3 font-medium">Severity</th>
+                    <th className="px-5 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3 font-medium">Created</th>
+                    <th className="px-5 py-3 text-right font-medium">Actions</th>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+
+                <tbody className="divide-y divide-[#263D55]">
+                  {incidents.map((incident) => (
+                    <tr
+                      key={incident._id}
+                      className="transition hover:bg-[#263D55]/40"
+                    >
+                      <td className="max-w-[260px] px-5 py-4">
+                        <p className="truncate font-medium text-[#E8EDF2]">
+                          {incident.title}
+                        </p>
+                        <p className="mt-1 truncate text-xs text-[#8295AA]">
+                          {incident.description}
+                        </p>
+                      </td>
+
+                      <td className="px-5 py-4 text-[#A7B5C5]">
+                        {incident.affectedService}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded px-2.5 py-1 text-xs font-medium ${severityStyles[incident.severity] || ''}`}
+                        >
+                          {incident.severity}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded px-2.5 py-1 text-xs font-medium ${statusStyles[incident.status] || ''}`}
+                        >
+                          {incident.status}
+                        </span>
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4 text-xs text-[#8295AA]">
+                        {incident.createdAt
+                          ? format(new Date(incident.createdAt), 'dd MMM yyyy')
+                          : '—'}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => openEditForm(incident)}
+                            title="Edit incident"
+                            className="rounded p-2 text-[#A7B5C5] transition hover:bg-[#263D55] hover:text-[#65B6C8]"
+                          >
+                            <Pencil size={16} />
+                          </button>
+
+                          <button
+                            onClick={() => handleDelete(incident._id)}
+                            title="Delete incident"
+                            className="rounded p-2 text-[#A7B5C5] transition hover:bg-[#E58B83]/10 hover:text-[#E58B83]"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile and tablet cards */}
+            <div className="divide-y divide-[#263D55] lg:hidden">
+              {incidents.map((incident) => (
+                <article
+                  key={incident._id}
+                  className="min-w-0 space-y-3 p-4 sm:p-5"
+                >
+                  <div className="min-w-0">
+                    <h3 className="break-words text-sm font-semibold text-[#E8EDF2]">
+                      {incident.title}
+                    </h3>
+                    <p className="mt-1 break-words text-xs leading-5 text-[#8295AA]">
+                      {incident.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded px-2.5 py-1 text-xs font-medium ${severityStyles[incident.severity] || ''}`}
+                    >
+                      {incident.severity}
+                    </span>
+
+                    <span
+                      className={`rounded px-2.5 py-1 text-xs font-medium ${statusStyles[incident.status] || ''}`}
+                    >
+                      {incident.status}
+                    </span>
+                  </div>
+
+                  <div className="flex min-w-0 items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-xs text-[#A7B5C5]">
+                        Service: {incident.affectedService}
+                      </p>
+                      <p className="mt-1 text-xs text-[#8295AA]">
+                        Created:{' '}
+                        {incident.createdAt
+                          ? format(new Date(incident.createdAt), 'dd MMM yyyy')
+                          : '—'}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        onClick={() => openEditForm(incident)}
+                        title="Edit incident"
+                        className="rounded p-2 text-[#A7B5C5] transition hover:bg-[#263D55] hover:text-[#65B6C8]"
+                      >
+                        <Pencil size={17} />
+                      </button>
+
+                      <button
+                        onClick={() => handleDelete(incident._id)}
+                        title="Delete incident"
+                        className="rounded p-2 text-[#A7B5C5] transition hover:bg-[#E58B83]/10 hover:text-[#E58B83]"
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Create / Edit modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4">
-          <div className="my-auto w-full max-w-xl rounded-lg border border-[#263D55] bg-[#1B2B40] shadow-2xl">
+          <div className="my-auto max-h-[calc(100vh-2rem)] w-full max-w-xl overflow-y-auto rounded-lg border border-[#263D55] bg-[#1B2B40] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#263D55] px-6 py-4">
               <div>
                 <h2 className="font-semibold text-[#E8EDF2]">
@@ -491,7 +553,7 @@ const Incident = () => {
                 </p>
               )}
 
-              <div className="flex justify-end gap-3 border-t border-[#263D55] pt-4">
+              <div className="flex flex-wrap justify-end gap-3 border-t border-[#263D55] pt-4">
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}

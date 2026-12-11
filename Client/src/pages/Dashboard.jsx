@@ -136,7 +136,7 @@ const Dashboard = () => {
       </section>
 
       {/* Recent incidents */}
-      <section className="border border-[#263D55] bg-[#1B2B40]">
+      <section className="overflow-hidden border border-[#263D55] bg-[#1B2B40]">
 
         <div className="flex items-center justify-between border-b border-[#263D55] px-5 py-4">
           <div>
@@ -170,64 +170,114 @@ const Dashboard = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#263D55] bg-[#17263A] text-xs text-[#8295AA]">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Incident</th>
-                  <th className="px-5 py-3 font-medium">Service</th>
-                  <th className="px-5 py-3 font-medium">Severity</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Reported</th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-[#263D55]">
-                {incidents.map((incident) => (
-                  <tr
-                    key={incident._id}
-                    className="transition hover:bg-[#263D55]/40"
-                  >
-                    <td className="px-5 py-4 font-medium text-[#E8EDF2]">
-                      {incident.title}
-                    </td>
-
-                    <td className="px-5 py-4 text-[#A7B5C5]">
-                      {incident.affectedService}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span
-                        className={`inline-block px-2 py-1 text-xs font-medium ${
-                          severityStyles[incident.severity] ||
-                          'bg-[#263D55] text-[#A7B5C5]'
-                        }`}
-                      >
-                        {incident.severity}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span
-                        className={`inline-block px-2 py-1 text-xs font-medium ${
-                          statusStyles[incident.status] ||
-                          'bg-[#263D55] text-[#A7B5C5]'
-                        }`}
-                      >
-                        {incident.status}
-                      </span>
-                    </td>
-
-                    <td className="whitespace-nowrap px-5 py-4 text-xs text-[#8295AA]">
-                      {formatDistanceToNow(new Date(incident.createdAt), {
-                        addSuffix: true,
-                      })}
-                    </td>
+          <>
+            {/* Desktop table */}
+            <div className="hidden sm:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[#263D55] bg-[#17263A] text-xs text-[#8295AA]">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Incident</th>
+                    <th className="px-5 py-3 font-medium">Service</th>
+                    <th className="px-5 py-3 font-medium">Severity</th>
+                    <th className="px-5 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3 font-medium">Reported</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody className="divide-y divide-[#263D55]">
+                  {incidents.map((incident) => (
+                    <tr
+                      key={incident._id}
+                      className="transition hover:bg-[#263D55]/40"
+                    >
+                      <td className="px-5 py-4 font-medium text-[#E8EDF2]">
+                        {incident.title}
+                      </td>
+
+                      <td className="px-5 py-4 text-[#A7B5C5]">
+                        {incident.affectedService}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`inline-block px-2 py-1 text-xs font-medium ${
+                            severityStyles[incident.severity] ||
+                            'bg-[#263D55] text-[#A7B5C5]'
+                          }`}
+                        >
+                          {incident.severity}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`inline-block px-2 py-1 text-xs font-medium ${
+                            statusStyles[incident.status] ||
+                            'bg-[#263D55] text-[#A7B5C5]'
+                          }`}
+                        >
+                          {incident.status}
+                        </span>
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4 text-xs text-[#8295AA]">
+                        {formatDistanceToNow(new Date(incident.createdAt), {
+                          addSuffix: true,
+                        })}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile incident cards */}
+            <div className="sm:hidden divide-y divide-[#263D55]">
+              {incidents.map((incident) => (
+                <div
+                  key={incident._id}
+                  className="space-y-3 p-4"
+                >
+                  <div>
+                    <p className="break-words text-sm font-medium text-[#E8EDF2]">
+                      {incident.title}
+                    </p>
+
+                    <p className="mt-1 break-words text-xs text-[#8295AA]">
+                      {incident.affectedService}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`px-2 py-1 text-xs font-medium ${
+                        severityStyles[incident.severity] ||
+                        'bg-[#263D55] text-[#A7B5C5]'
+                      }`}
+                    >
+                      {incident.severity}
+                    </span>
+
+                    <span
+                      className={`px-2 py-1 text-xs font-medium ${
+                        statusStyles[incident.status] ||
+                        'bg-[#263D55] text-[#A7B5C5]'
+                      }`}
+                    >
+                      {incident.status}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-[#8295AA]">
+                    Reported{' '}
+                    {formatDistanceToNow(new Date(incident.createdAt), {
+                      addSuffix: true,
+                    })}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </section>
     </div>

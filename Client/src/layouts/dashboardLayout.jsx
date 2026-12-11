@@ -24,7 +24,8 @@ const DashboardLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-[#101B2C] text-[#E8EDF2]">
-      <aside className="hidden w-64 flex-col border-r border-[#263D55] bg-[#142238] md:flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-64 flex-col border-r border-[#263D55] bg-[#142238] lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-[#263D55] px-6">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#263D55]">
             <ShieldCheck size={21} className="text-[#65B6C8]" />
@@ -90,8 +91,9 @@ const DashboardLayout = () => {
         </div>
       </aside>
 
+      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-[#263D55] bg-[#142238] px-6">
+        <header className="flex h-16 items-center justify-between border-b border-[#263D55] bg-[#142238] px-4 sm:px-6">
           <div>
             <p className="text-sm font-medium text-[#E8EDF2]">
               Operations workspace
@@ -101,13 +103,46 @@ const DashboardLayout = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-[#A7B5C5]">
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-[#A7B5C5]">
             <div className="h-2 w-2 rounded-full bg-[#65B6C8]" />
             Workspace active
           </div>
         </header>
 
-        <main className="flex-1 p-6 md:p-8">
+        {/* Mobile and Tablet Bottom Navigation */}
+        <nav className="fixed inset-x-0 bottom-0 z-50 flex border-t border-[#263D55] bg-[#142238] lg:hidden">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === '/dashboard'}
+                className={({ isActive }) =>
+                  `flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs transition ${
+                    isActive
+                      ? 'text-[#65B6C8]'
+                      : 'text-[#8295AA] hover:text-white'
+                  }`
+                }
+              >
+                <Icon size={20} />
+                {item.name}
+              </NavLink>
+            );
+          })}
+
+          <button
+            onClick={handleLogout}
+            className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs text-[#8295AA] transition hover:text-white"
+          >
+            <LogOut size={20} />
+            Sign out
+          </button>
+        </nav>
+
+        <main className="flex-1 p-4 pb-24 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
