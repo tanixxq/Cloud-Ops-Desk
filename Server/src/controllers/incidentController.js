@@ -2,7 +2,7 @@
 import mongoose from 'mongoose';
 import Incident from '../models/Incident.js';
 
-// Fields that clients are allowed to create or update
+// Fields clients are allowed to create or update
 const allowedFields = [
   'title',
   'description',
@@ -15,25 +15,29 @@ const validStatuses = ['Open', 'Investigating', 'Resolved'];
 const validSeverities = ['Low', 'Medium', 'High', 'Critical'];
 
 const pickAllowedFields = (body = {}) => {
-    const data = {};
-  
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return data;
-    }
-  
-    for (const field of allowedFields) {
-      if (body[field] !== undefined) {
-        data[field] = body[field];
-      }
-    }
-  
+  const data = {};
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return data;
-  };
+  }
+
+  for (const field of allowedFields) {
+    if (body[field] !== undefined) {
+      data[field] = body[field];
+    }
+  }
+
+  return data;
+};
+
 // CREATE incident
 export const createIncident = async (req, res) => {
   const incidentData = pickAllowedFields(req.body);
 
-  const incident = await Incident.create(incidentData);
+  const incident = await Incident.create({
+    ...incidentData,
+    user: req.user._id,
+  });
 
   res.status(201).json({
     status: 'success',
@@ -41,15 +45,15 @@ export const createIncident = async (req, res) => {
   });
 };
 
-// GET all incidents with filtering, search and pagination
+// GET all incidents belonging to the logged-in user
 export const getIncidents = async (req, res) => {
   const { status, severity, q } = req.query;
 
   const page =
-  req.query.page === undefined ? 1 : Number(req.query.page);
+    req.query.page === undefined ? 1 : Number(req.query.page);
 
-const limit =
-  req.query.limit === undefined ? 20 : Number(req.query.limit);
+  const limit =
+    req.query.limit === undefined ? 20 : Number(req.query.limit);
 
   if (
     !Number.isInteger(page) ||
@@ -64,7 +68,6 @@ const limit =
     });
   }
 
-  // Validate filters before querying MongoDB
   if (status && !validStatuses.includes(status)) {
     return res.status(400).json({
       status: 'fail',
@@ -79,16 +82,18 @@ const limit =
     });
   }
 
-  const filter = {};
+  const filter = {
+    user: req.user._id,
+  };
 
   if (status) filter.status = status;
   if (severity) filter.severity = severity;
 
-  if (q) {
-    if (q.length > 100) {
+  if (q !== undefined) {
+    if (typeof q !== 'string' || q.length > 100) {
       return res.status(400).json({
         status: 'fail',
-        message: 'Search query cannot exceed 100 characters',
+        message: 'Search query must be a string of at most 100 characters',
       });
     }
 
@@ -120,7 +125,7 @@ const limit =
   });
 };
 
-// GET one incident
+// GET one incident belonging to the logged-in user
 export const getIncidentById = async (req, res) => {
   const { id } = req.params;
 
@@ -131,7 +136,10 @@ export const getIncidentById = async (req, res) => {
     });
   }
 
-  const incident = await Incident.findById(id);
+  const incident = await Incident.findOne({
+    _id: id,
+    user: req.user._id,
+  });
 
   if (!incident) {
     return res.status(404).json({
@@ -146,7 +154,7 @@ export const getIncidentById = async (req, res) => {
   });
 };
 
-// UPDATE incident
+// UPDATE incident belonging to the logged-in user
 export const updateIncident = async (req, res) => {
   const { id } = req.params;
 
@@ -166,10 +174,17 @@ export const updateIncident = async (req, res) => {
     });
   }
 
-  const incident = await Incident.findByIdAndUpdate(id, updates, {
-    returnDocument: 'after',
-    runValidators: true,
-  });
+  const incident = await Incident.findOneAndUpdate(
+    {
+      _id: id,
+      user: req.user._id,
+    },
+    updates,
+    {
+      returnDocument: 'after',
+      runValidators: true,
+    }
+  );
 
   if (!incident) {
     return res.status(404).json({
@@ -184,7 +199,7 @@ export const updateIncident = async (req, res) => {
   });
 };
 
-// DELETE incident
+// DELETE incident belonging to the logged-in user
 export const deleteIncident = async (req, res) => {
   const { id } = req.params;
 
@@ -195,7 +210,10 @@ export const deleteIncident = async (req, res) => {
     });
   }
 
-  const incident = await Incident.findByIdAndDelete(id);
+  const incident = await Incident.findOneAndDelete({
+    _id: id,
+    user: req.user._id,
+  });
 
   if (!incident) {
     return res.status(404).json({

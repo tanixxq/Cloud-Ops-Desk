@@ -2,6 +2,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import authRoutes from './routes/authRoutes.js';
 import morgan from 'morgan';
 
 import incidentRoutes from './routes/incidentRoutes.js';
@@ -21,6 +22,9 @@ app.get('/api/health', (req, res) => {
     message: 'CloudOps Desk API is running',
   });
 });
+
+// Authentication routes
+app.use('/api/auth', authRoutes);
 
 // Incident routes
 app.use('/api/incidents', incidentRoutes);

@@ -9,7 +9,12 @@ import {
   deleteIncident,
 } from '../controllers/incidentController.js';
 
+import { protect } from '../middleware/authMiddleware.js';
+
 const router = express.Router();
+
+// All incident routes require authentication
+router.use(protect);
 
 router.route('/')
   .post(createIncident)

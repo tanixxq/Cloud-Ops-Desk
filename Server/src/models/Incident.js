@@ -18,6 +18,12 @@ const incidentSchema = new mongoose.Schema(
       minlength: [10, 'Description must contain at least 10 characters'],
     },
 
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Incident must belong to a user'],
+    },
+
     affectedService: {
       type: String,
       required: [true, 'Affected service is required'],
