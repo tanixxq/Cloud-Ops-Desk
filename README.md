@@ -9,7 +9,7 @@
 
 CloudOps Desk is a full-stack incident management application designed to help teams track, manage, and monitor cloud infrastructure incidents through a centralized dashboard.
 
-The application provides authenticated access, incident lifecycle management, severity-based classification, search, filtering, and real-time dashboard statistics.
+The application provides authenticated access, incident lifecycle management, severity-based classification, search, filtering, and dashboard statistics.
 
 **Live Application:** https://cloud-ops-desk.vercel.app
 
@@ -26,6 +26,7 @@ The application provides authenticated access, incident lifecycle management, se
 - [Environment Variables](#environment-variables)
 - [API Documentation](#api-documentation)
 - [Testing](#testing)
+- [Code0 and Development Evidence](#code0-and-development-evidence)
 - [Deployment](#deployment)
 - [Security](#security)
 - [Development Highlights](#development-highlights)
@@ -45,6 +46,7 @@ The project was developed to demonstrate practical full-stack engineering concep
 ## Features
 
 ### Authentication & Authorization
+
 - User registration and login.
 - Password hashing using bcrypt.
 - JWT-based authentication.
@@ -52,6 +54,7 @@ The project was developed to demonstrate practical full-stack engineering concep
 - User-specific incident access.
 
 ### Incident Management
+
 - Create, view, update, and delete incidents.
 - Track affected services.
 - Add incident descriptions.
@@ -66,18 +69,21 @@ The project was developed to demonstrate practical full-stack engineering concep
   - Resolved
 
 ### Dashboard & Analytics
+
 - Centralized incident dashboard.
 - Incident statistics and status summaries.
 - Severity-based statistics.
 - Dashboard updates following incident changes.
 
 ### Search & Filtering
+
 - Search incidents by title and description.
 - Filter by severity.
 - Filter by incident status.
 - Combine search and filters.
 
 ### Responsive Interface
+
 - Responsive layouts for desktop, tablet, and mobile.
 - Dedicated mobile and tablet navigation.
 - Mobile-friendly incident cards.
@@ -115,21 +121,21 @@ CloudOps Desk follows a client-server architecture.
               Axios Requests
                     |
                     v
-              EXPRESS API
+               EXPRESS API
                     |
           ---------------------
           |         |         |
-       Routes   Middleware  Controllers
+        Routes  Middleware  Controllers
           |         |         |
-          |    JWT Auth       |
+          |      JWT Auth     |
           |                   |
           ---------------------
                     |
                     v
-                MONGOOSE
+                 MONGOOSE
                     |
                     v
-              MONGODB ATLAS
+               MONGODB ATLAS
 ```
 
 ### Request Flow
@@ -181,7 +187,12 @@ Cloud-Ops-Desk/
 │
 ├── evidence/
 │   ├── code0/
+│   │   ├── ACTIVITIES.md
+│   │   └── activity-02-express.png
+│   │
 │   └── testing/
+│       ├── health-check-200.png
+│       └── mongodb-connection-and-error-handling.png
 │
 └── README.md
 ```
@@ -376,6 +387,26 @@ Testing evidence is available in the `evidence/` directory.
 
 ---
 
+## Code0 and Development Evidence
+
+Code0 was used during the development process to assist with backend implementation. The project also includes supporting evidence of API and database integration testing.
+
+The documented activities and their corresponding evidence are listed below.
+
+### Documented Activities
+
+| Activity | Description | Evidence |
+|---|---|---|
+| Activity 01 | Initial Express backend implementation using Code0 | [Express Implementation](code0/activity-02-express.png) |
+| Activity 02 | API health-check verification and successful HTTP 200 response | [Health Check](testing/health-check-200.png) |
+| Activity 03 | MongoDB integration, successful connection, and connection error handling | [MongoDB Testing](testing/mongodb-connection-and-error-handling.png) |
+
+Detailed activity descriptions are available in [ACTIVITIES.md](code0/ACTIVITIES.md).
+
+These materials document the development and verification process, including AI-assisted implementation and subsequent testing.
+
+---
+
 ## Deployment
 
 The application is deployed using the following services:
@@ -427,7 +458,7 @@ This project provided practical experience with:
 - Designing and implementing RESTful APIs.
 - Structuring an Express application using routes, controllers, middleware, and models.
 - Implementing authentication and authorization.
-- Working with MongoDB relationships and Mongoose.
+- Working with MongoDB and Mongoose.
 - Managing frontend state and API integration.
 - Debugging frontend-backend integration issues.
 - Writing backend integration tests.
