@@ -227,3 +227,28 @@ export const deleteIncident = async (req, res) => {
     message: 'Incident deleted successfully',
   });
 };
+
+// GET incident statistics for the logged-in user
+export const getIncidentStats = async (req, res) => {
+  const userId = req.user._id;
+
+  const [total, open, investigating, resolved, critical] =
+    await Promise.all([
+      Incident.countDocuments({ user: userId }),
+      Incident.countDocuments({ user: userId, status: 'Open' }),
+      Incident.countDocuments({ user: userId, status: 'Investigating' }),
+      Incident.countDocuments({ user: userId, status: 'Resolved' }),
+      Incident.countDocuments({ user: userId, severity: 'Critical' }),
+    ]);
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      total,
+      open,
+      investigating,
+      resolved,
+      critical,
+    },
+  });
+};

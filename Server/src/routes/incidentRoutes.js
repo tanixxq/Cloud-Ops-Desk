@@ -7,6 +7,7 @@ import {
   getIncidentById,
   updateIncident,
   deleteIncident,
+  getIncidentStats,
 } from '../controllers/incidentController.js';
 
 import { protect } from '../middleware/authMiddleware.js';
@@ -19,6 +20,8 @@ router.use(protect);
 router.route('/')
   .post(createIncident)
   .get(getIncidents);
+
+router.get('/stats', getIncidentStats);
 
 router.route('/:id')
   .get(getIncidentById)
